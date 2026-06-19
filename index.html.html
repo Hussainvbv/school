@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTrack — School Lesson Progress Portal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A6B;--white:#fff;--gray:#6B7280;--lgray:#F3F4F6;--llgray:#E5E7EB;
+  --bg:#F8FAFC;--surface:#fff;--surface2:#F1F5F9;--border:#E2E8F0;
+  --text:#0F172A;--text2:#475569;--text3:#94A3B8;
+  --green:#16A34A;--lgreen:#DCFCE7;--tgreen:#15803D;
+  --orange:#EA580C;--lorange:#FED7AA;
+  --blue:#1D4ED8;--lblue:#DBEAFE;--tblue:#1E40AF;
+  --red:#DC2626;--lred:#FEE2E2;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+
+/* Layout */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;min-width:230px;background:var(--navy);display:flex;flex-direction:column;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* Sidebar */
+.logo{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.logo-title{font-size:16px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
+.nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-section-label{font-size:10px;color:rgba(255,255,255,.35);letter-spacing:.1em;text-transform:uppercase;padding:10px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.65);margin-bottom:2px;transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.18);color:#fff}
+.nav-item i{font-size:17px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,.15);color:rgba(255,255,255,.8);font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600}
+.nav-badge.green{background:var(--lgreen);color:var(--green)}
+.teacher-info{padding:12px 14px;border-top:1px solid rgba(255,255,255,.1)}
+.teacher-row{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.teacher-name{font-size:12px;font-weight:600;color:#fff}
+.teacher-role{font-size:11px;color:rgba(255,255,255,.45)}
+
+/* Topbar */
+.page-title{font-size:16px;font-weight:700;color:var(--text)}
+.page-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn:hover{background:var(--surface2);border-color:#CBD5E1}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-primary:hover{background:#1e4a80}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-sm{padding:6px 11px;font-size:12px}
+
+/* KPI Cards */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow)}
+.kpi-icon{width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.kpi-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:4px}
+.kpi-value{font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--text)}
+.card-body{padding:18px}
+
+/* Subject cards grid */
+.subject-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.subject-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:all .18s;box-shadow:var(--shadow)}
+.subject-card:hover{box-shadow:var(--shadow-md);border-color:#94A3B8;transform:translateY(-1px)}
+.subj-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.subj-icon{width:42px;height:42px;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:20px}
+.subj-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px}
+.subj-teacher{font-size:12px;color:var(--text2)}
+.subj-pct{font-size:20px;font-weight:700}
+.progress-bar{height:5px;background:var(--lgray);border-radius:4px;overflow:hidden;margin-top:14px}
+.progress-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.subj-stats{display:flex;gap:10px;margin-top:10px}
+
+/* Pill / Badge */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill-green{background:var(--lgreen);color:var(--green)}
+.pill-orange{background:var(--lorange);color:var(--orange)}
+.pill-gray{background:var(--lgray);color:var(--gray)}
+.pill-blue{background:var(--lblue);color:var(--blue)}
+
+/* Tracker */
+.chapter-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow)}
+.chapter-header{padding:13px 18px;background:var(--surface2);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.chapter-header:hover{background:#E9EDF2}
+.chapter-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.chapter-meta{display:flex;align-items:center;gap:10px}
+.mini-bar{width:80px;height:5px;background:var(--border);border-radius:4px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:4px}
+.lessons-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px}
+.lesson-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.lesson-header{padding:10px 12px;background:linear-gradient(to right,var(--surface2),var(--surface));border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--text)}
+.stages-list{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.stage-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stage-label{font-size:11px;color:var(--text2);font-weight:500;min-width:0;flex:1}
+.stage-toggle{padding:4px 10px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;min-width:100px;text-align:center}
+.stage-toggle.not-started{background:#fff;color:var(--gray);border-color:var(--border)}
+.stage-toggle.not-started:hover{background:var(--lgray)}
+.stage-toggle.in-progress{background:var(--lorange);color:var(--orange);border-color:transparent}
+.stage-toggle.completed{background:var(--lgreen);color:var(--green);border-color:transparent}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);background:var(--surface2);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface2)}
+
+/* Reports */
+.report-bar-row{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.report-label{width:120px;font-size:12px;color:var(--text2);font-weight:500;text-align:right}
+.report-track{flex:1;height:10px;background:var(--lgray);border-radius:6px;overflow:hidden}
+.report-fill{height:100%;border-radius:6px;transition:width .5s ease}
+.report-pct{width:38px;font-size:12px;font-weight:700;color:var(--text)}
+.report-count{width:55px;font-size:11px;color:var(--text3);text-align:right}
+
+/* Summary widget */
+.overall-widget{background:var(--navy);border-radius:var(--radius-xl);padding:20px 24px;color:#fff;margin-bottom:22px;display:flex;align-items:center;gap:24px}
+.overall-pct-big{font-size:48px;font-weight:800;line-height:1;color:#fff}
+.overall-desc{font-size:13px;color:rgba(255,255,255,.6);margin-top:3px}
+.overall-ring{position:relative;width:72px;height:72px;flex-shrink:0}
+.overall-ring svg{transform:rotate(-90deg)}
+.overall-ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+
+/* Select */
+select{padding:7px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+select:focus{outline:2px solid var(--navy);outline-offset:1px}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:var(--radius-lg);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-md);z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* Login */
+.login-bg{min-height:100vh;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border-radius:var(--radius-xl);padding:36px 40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo-icon{width:56px;height:56px;background:var(--navy);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;margin:0 auto 12px}
+.login-title{font-size:22px;font-weight:800;color:var(--navy)}
+.login-sub{font-size:13px;color:var(--text2);margin-top:4px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block}
+.form-input{width:100%;padding:10px 13px;border-radius:var(--radius);border:1px solid var(--border);font-size:14px;font-family:inherit;color:var(--text);transition:border .15s}
+.form-input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(27,58,107,.1)}
+.form-hint{font-size:11px;color:var(--text3);margin-top:5px}
+.login-btn{width:100%;padding:12px;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;transition:background .15s}
+.login-btn:hover{background:#1e4a80}
+.teachers-grid{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.teacher-option{padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .15s}
+.teacher-option:hover{border-color:var(--navy);background:var(--surface2)}
+.teacher-option.selected{border-color:var(--navy);background:var(--lblue)}
+
+/* Responsive */
+@media(max-width:900px){
+  .sidebar{width:56px;min-width:56px}
+  .sidebar .logo-title,.sidebar .logo-sub,.sidebar .nav-item span:not(.nav-badge),.sidebar .teacher-info .teacher-name,.sidebar .teacher-info .teacher-role,.sidebar .nav-section-label,.sidebar .nav-badge{display:none}
+  .nav-item{justify-content:center;padding:10px}
+  .teacher-row{justify-content:center}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .subject-grid{grid-template-columns:repeat(2,1fr)}
+  .lessons-row{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .subject-grid{grid-template-columns:1fr}
+  .content{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="login-bg">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🏫</div>
+      <div class="login-title">EduTrack</div>
+      <div class="login-sub">School Lesson Progress Portal</div>
+    </div>
+    <p style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">Select your profile to continue</p>
+    <div class="teachers-grid" id="teacher-list"></div>
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+      <p style="font-size:11px;color:var(--text3);text-align:center">Admin? <a href="#" onclick="loginAs('admin')" style="color:var(--navy);font-weight:600;text-decoration:none">Sign in as Principal →</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app" style="display:none">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-wrap">
+        <div class="logo-icon">🏫</div>
+        <div>
+          <div class="logo-title">EduTrack</div>
+          <div class="logo-sub">Lesson Tracker</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-section-label">Menu</div>
+      <button class="nav-item active" onclick="setPage('dashboard')" id="nav-dashboard"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></button>
+      <button class="nav-item" onclick="setPage('tracker')" id="nav-tracker"><i class="ti ti-checklist"></i><span>My Tracker</span><span class="nav-badge" id="nav-badge-tracker">—</span></button>
+      <button class="nav-item" onclick="setPage('reports')" id="nav-reports"><i class="ti ti-chart-bar"></i><span>Reports</span></button>
+      <div class="nav-section-label" id="admin-nav-label" style="display:none">Admin</div>
+      <button class="nav-item" onclick="setPage('teachers')" id="nav-teachers" style="display:none"><i class="ti ti-users"></i><span>All Teachers</span></button>
+    </div>
+    <div class="teacher-info">
+      <div class="teacher-row">
+        <div class="avatar" id="sidebar-avatar" style="background:#E0E7FF;color:#3730A3;font-size:11px;font-weight:700">PS</div>
+        <div>
+          <div class="teacher-name" id="sidebar-name">Priya Sharma</div>
+          <div class="teacher-role" id="sidebar-role">English Teacher</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div id="page-dashboard">
+      <div class="topbar">
+        <div><div class="page-title" id="dash-title">Dashboard</div><div class="page-sub">Academic Year 2024–25 · Term 2</div></div>
+        <div class="topbar-right">
+          <button class="btn btn-sm" onclick="setPage('reports')"><i class="ti ti-chart-bar"></i> Reports</button>
+          <button class="btn btn-primary btn-sm" onclick="setPage('tracker')"><i class="ti ti-edit"></i> Update Progress</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="card" style="margin-bottom:22px">
+          <div class="card-header"><span class="card-title">Subject Progress</span><span id="overall-badge" class="pill pill-blue">Overall 0%</span></div>
+          <div class="card-body" id="dash-bars"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:14px;font-weight:600;color:var(--text)">Subjects</div>
+        </div>
+        <div class="subject-grid" id="subject-grid"></div>
+      </div>
+    </div>
+
+    <!-- TRACKER -->
+    <div id="page-tracker" style="display:none">
+      <div class="topbar">
+        <div><div class="page-title" id="tracker-title">My Tracker</div><div class="page-sub" id="tracker-sub">Tap a stage to cycle: Not Started → In Progress → Completed</div></div>
+        <div class="topbar-right">
+          <select id="subj-select" onchange="loadTracker()"></select>
+          <button class="btn btn-success btn-sm" onclick="showToast('Progress saved successfully!')"><i class="ti ti-device-floppy"></i> Save</button>
+        </div>
+      </div>
+      <div class="content" id="tracker-content"></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="page-reports" style="display:none">
+      <div class="topbar">
+        <div><div class="page-title">Reports & Analytics</div><div class="page-sub">Progress overview across all subjects</div></div>
+        <div class="topbar-right">
+          <button class="btn btn-sm" onclick="window.print()"><i class="ti ti-printer"></i> Print</button>
+        </div>
+      </div>
+      <div class="content" id="reports-content"></div>
+    </div>
+
+    <!-- TEACHERS (admin) -->
+    <div id="page-teachers" style="display:none">
+      <div class="topbar">
+        <div><div class="page-title">All Teachers</div><div class="page-sub">Progress overview for every teacher</div></div>
+      </div>
+      <div class="content" id="teachers-content"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUBJECTS=[
+  {name:"English",      icon:"📘",color:"#1D4ED8",bg:"#EFF6FF",teacher:"Priya Sharma",  initials:"PS",avatarBg:"#DBEAFE",avatarFg:"#1D4ED8"},
+  {name:"Mathematics",  icon:"📐",color:"#16A34A",bg:"#F0FDF4",teacher:"Ravi Kumar",    initials:"RK",avatarBg:"#DCFCE7",avatarFg:"#16A34A"},
+  {name:"Science",      icon:"🔬",color:"#D97706",bg:"#FFFBEB",teacher:"Anita Reddy",   initials:"AR",avatarBg:"#FEF3C7",avatarFg:"#D97706"},
+  {name:"Social Studies",icon:"🌍",color:"#7C3AED",bg:"#F5F3FF",teacher:"Sunita Patel", initials:"SP",avatarBg:"#EDE9FE",avatarFg:"#7C3AED"},
+  {name:"Hindi",        icon:"📖",color:"#DB2777",bg:"#FDF2F8",teacher:"Meera Nair",    initials:"MN",avatarBg:"#FCE7F3",avatarFg:"#DB2777"},
+];
+const CHAPTERS=5;const LESSONS=3;
+const STAGES=["Lesson Teaching","Grammar","Notes","Learning"];
+const STATUSES=["Not Started","In Progress","Completed"];
+let data={};let currentUser=null;let isAdmin=false;
+
+function initData(){
+  SUBJECTS.forEach(s=>{
+    data[s.name]={};
+    for(let c=1;c<=CHAPTERS;c++){
+      data[s.name][c]={};
+      for(let l=1;l<=LESSONS;l++){
+        data[s.name][c][l]={};
+        STAGES.forEach(st=>{data[s.name][c][l][st]="Not Started";});
+      }
+    }
+  });
+  // Sample seed data
+  const seed=[
+    ["English",1,1,"Lesson Teaching","Completed"],["English",1,1,"Grammar","Completed"],
+    ["English",1,1,"Notes","Completed"],["English",1,1,"Learning","In Progress"],
+    ["English",1,2,"Lesson Teaching","Completed"],["English",1,2,"Grammar","In Progress"],
+    ["English",1,3,"Lesson Teaching","In Progress"],
+    ["English",2,1,"Lesson Teaching","Completed"],["English",2,1,"Grammar","Completed"],
+    ["Mathematics",1,1,"Lesson Teaching","Completed"],["Mathematics",1,1,"Grammar","Completed"],
+    ["Mathematics",1,1,"Notes","Completed"],["Mathematics",1,1,"Learning","Completed"],
+    ["Mathematics",1,2,"Lesson Teaching","Completed"],["Mathematics",1,2,"Grammar","Completed"],
+    ["Mathematics",1,2,"Notes","In Progress"],
+    ["Mathematics",1,3,"Lesson Teaching","Completed"],
+    ["Mathematics",2,1,"Lesson Teaching","Completed"],["Mathematics",2,1,"Grammar","In Progress"],
+    ["Science",1,1,"Lesson Teaching","Completed"],["Science",1,1,"Grammar","Completed"],
+    ["Science",1,1,"Notes","In Progress"],
+    ["Science",1,2,"Lesson Teaching","In Progress"],
+    ["Social Studies",1,1,"Lesson Teaching","Completed"],["Social Studies",1,1,"Grammar","In Progress"],
+    ["Hindi",1,1,"Lesson Teaching","Completed"],
+  ];
+  seed.forEach(([s,c,l,st,v])=>{data[s][c][l][st]=v;});
+}
+
+function getStats(subjectName){
+  let done=0,prog=0,total=0;
+  for(let c=1;c<=CHAPTERS;c++)for(let l=1;l<=LESSONS;l++)STAGES.forEach(st=>{
+    total++;const v=data[subjectName][c][l][st];
+    if(v==="Completed")done++;else if(v==="In Progress")prog++;
+  });
+  return{done,prog,total,pct:total?Math.round(done/total*100):0};
+}
+
+function getChapterStats(subjectName,c){
+  let done=0,total=0;
+  for(let l=1;l<=LESSONS;l++)STAGES.forEach(st=>{
+    total++;if(data[subjectName][c][l][st]==="Completed")done++;
+  });
+  return{done,total,pct:total?Math.round(done/total*100):0};
+}
+
+function getTotalStats(){
+  let done=0,prog=0,total=0;
+  SUBJECTS.forEach(s=>{const st=getStats(s.name);done+=st.done;prog+=st.prog;total+=st.total;});
+  return{done,prog,total,pct:total?Math.round(done/total*100):0};
+}
+
+// LOGIN
+function buildLogin(){
+  const el=document.getElementById("teacher-list");
+  el.innerHTML=SUBJECTS.map(s=>`
+    <div class="teacher-option" onclick="loginAs('${s.name}')">
+      <div class="avatar" style="background:${s.avatarBg};color:${s.avatarFg};width:36px;height:36px;font-size:12px">${s.initials}</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text)">${s.teacher}</div>
+        <div style="font-size:11px;color:var(--text2)">${s.name} Teacher</div>
+      </div>
+      <i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text3)"></i>
+    </div>`).join("");
+}
+
+function loginAs(subjectOrAdmin){
+  isAdmin=(subjectOrAdmin==="admin");
+  currentUser=subjectOrAdmin;
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("app").style.display="flex";
+
+  if(isAdmin){
+    document.getElementById("sidebar-avatar").textContent="PR";
+    document.getElementById("sidebar-avatar").style.background="#FEF3C7";
+    document.getElementById("sidebar-avatar").style.color="#D97706";
+    document.getElementById("sidebar-name").textContent="Principal";
+    document.getElementById("sidebar-role").textContent="Admin Access";
+    document.getElementById("admin-nav-label").style.display="block";
+    document.getElementById("nav-teachers").style.display="flex";
+    document.getElementById("dash-title").textContent="School Overview";
+    document.getElementById("nav-tracker").style.display="none";
+  } else {
+    const s=SUBJECTS.find(x=>x.name===subjectOrAdmin);
+    document.getElementById("sidebar-avatar").textContent=s.initials;
+    document.getElementById("sidebar-avatar").style.background=s.avatarBg;
+    document.getElementById("sidebar-avatar").style.color=s.avatarFg;
+    document.getElementById("sidebar-name").textContent=s.teacher;
+    document.getElementById("sidebar-role").textContent=s.name+" Teacher";
+    document.getElementById("dash-title").textContent=s.teacher+"'s Dashboard";
+    // populate subject select
+    const sel=document.getElementById("subj-select");
+    sel.innerHTML=`<option value="${s.name}">${s.name}</option>`;
+  }
+
+  renderDashboard();
+  setPage("dashboard");
+}
+
+// PAGES
+function setPage(page){
+  ["dashboard","tracker","reports","teachers"].forEach(p=>{
+    document.getElementById("page-"+p).style.display=p===page?"flex":"none";
+    const nb=document.getElementById("nav-"+p);
+    if(nb)nb.classList.toggle("active",p===page);
+  });
+  document.getElementById("page-"+page).style.flexDirection="column";
+  if(page==="tracker"){loadTracker();}
+  if(page==="reports"){renderReports();}
+  if(page==="teachers"){renderTeachers();}
+  if(page==="dashboard"){renderDashboard();}
+}
+
+// DASHBOARD
+function renderDashboard(){
+  const subjects=isAdmin?SUBJECTS:SUBJECTS.filter(s=>s.name===currentUser);
+  const t=isAdmin?getTotalStats():getStats(currentUser);
+
+  // KPIs
+  const kpis=[
+    {icon:"📚",bg:"#EFF6FF",label:"Total Stages",value:(subjects.length*CHAPTERS*LESSONS*STAGES.length),sub:subjects.length+" subject"+(subjects.length>1?"s":"")},
+    {icon:"✅",bg:"#F0FDF4",label:"Completed",value:t.done,sub:t.pct+"% done",vc:"var(--green)"},
+    {icon:"🔄",bg:"#FFFBEB",label:"In Progress",value:t.prog,sub:"being taught now",vc:"var(--orange)"},
+    {icon:"⏳",bg:"#F5F3FF",label:"Remaining",value:t.total-t.done,sub:"stages left",vc:"var(--gray)"},
+  ];
+  document.getElementById("kpi-grid").innerHTML=kpis.map(k=>`
+    <div class="kpi">
+      <div class="kpi-icon" style="background:${k.bg};font-size:20px">${k.icon}</div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value" style="color:${k.vc||"var(--text)"}">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join("");
+
+  // Overall badge
+  document.getElementById("overall-badge").textContent="Overall "+t.pct+"%";
+  document.getElementById("overall-badge").className="pill "+(t.pct>=75?"pill-green":t.pct>=40?"pill-orange":"pill-gray");
+
+  // Bars
+  document.getElementById("dash-bars").innerHTML=subjects.map(s=>{
+    const st=getStats(s.name);
+    return `<div class="report-bar-row">
+      <div class="report-label">${s.name}</div>
+      <div class="report-track"><div class="report-fill" style="width:${st.pct}%;background:${s.color}"></div></div>
+      <div class="report-pct" style="color:${s.color}">${st.pct}%</div>
+      <div class="report-count">${st.done}/${st.total}</div>
+    </div>`;
+  }).join("");
+
+  // Subject cards
+  document.getElementById("subject-grid").innerHTML=subjects.map(s=>{
+    const st=getStats(s.name);
+    const pillClass=st.pct===100?"pill-green":st.pct>0?"pill-orange":"pill-gray";
+    const pillText=st.pct===100?"Complete":st.pct>0?"In progress":"Not started";
+    return `<div class="subject-card" onclick="openSubject('${s.name}')">
+      <div class="subj-top">
+        <div class="subj-icon" style="background:${s.bg};font-size:22px">${s.icon}</div>
+        <div style="text-align:right">
+          <span class="pill ${pillClass}">${pillText}</span>
+          <div class="subj-pct" style="color:${s.color};margin-top:6px">${st.pct}%</div>
+        </div>
+      </div>
+      <div class="subj-name">${s.name}</div>
+      <div class="subj-teacher">${s.teacher} · ${CHAPTERS} chapters · ${LESSONS} lessons</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${st.pct}%;background:${s.color}"></div></div>
+      <div class="subj-stats">
+        <span class="pill pill-green">✓ ${st.done} done</span>
+        ${st.prog>0?`<span class="pill pill-orange">⟳ ${st.prog} in progress</span>`:""}
+      </div>
+    </div>`;
+  }).join("");
+
+  // Tracker badge
+  const mySubj=isAdmin?null:SUBJECTS.find(s=>s.name===currentUser);
+  if(mySubj){
+    const ms=getStats(mySubj.name);
+    const nb=document.getElementById("nav-badge-tracker");
+    nb.textContent=ms.pct+"%";
+    nb.className="nav-badge "+(ms.pct>=75?"green":"");
+  }
+}
+
+function openSubject(name){
+  if(!isAdmin){
+    document.getElementById("subj-select").value=name;
+  }
+  setPage("tracker");
+  loadTracker(name);
+}
+
+// TRACKER
+function loadTracker(forceName){
+  const subjName=forceName||(isAdmin?(document.getElementById("subj-select").value||SUBJECTS[0].name):currentUser);
+  const s=SUBJECTS.find(x=>x.name===subjName);
+  document.getElementById("tracker-title").textContent=s.name+" — Lesson Tracker";
+  if(isAdmin&&!document.getElementById("subj-select").innerHTML.includes(s.name)){
+    document.getElementById("subj-select").innerHTML=SUBJECTS.map(sub=>`<option value="${sub.name}">${sub.name}</option>`).join("");
+    document.getElementById("subj-select").value=subjName;
+  }
+
+  let html="";
+  for(let c=1;c<=CHAPTERS;c++){
+    const cs=getChapterStats(subjName,c);
+    html+=`<div class="chapter-block">
+      <div class="chapter-header" onclick="toggleChapter(${c})">
+        <div class="chapter-title">
+          <i class="ti ti-chevron-down" id="chev-${c}" style="font-size:14px;transition:transform .2s"></i>
+          Chapter ${c}
+          <span style="font-size:11px;font-weight:400;color:var(--text2)">${LESSONS} lessons · ${STAGES.length} stages each</span>
+        </div>
+        <div class="chapter-meta">
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${cs.pct}%;background:${s.color}"></div></div>
+          <span class="pill ${cs.pct===100?"pill-green":cs.pct>0?"pill-orange":"pill-gray"}">${cs.pct}%</span>
+        </div>
+      </div>
+      <div id="chap-body-${c}">
+        <div class="lessons-row">`;
+    for(let l=1;l<=LESSONS;l++){
+      html+=`<div class="lesson-box">
+        <div class="lesson-header" style="border-left:3px solid ${s.color}">Lesson ${l}</div>
+        <div class="stages-list">`;
+      STAGES.forEach(st=>{
+        const val=data[subjName][c][l][st];
+        const cls=val==="Completed"?"completed":val==="In Progress"?"in-progress":"not-started";
+        const icon=val==="Completed"?"✓ ":val==="In Progress"?"⟳ ":"";
+        html+=`<div class="stage-row">
+          <span class="stage-label">${st}</span>
+          <button class="stage-toggle ${cls}" onclick="cycleStage('${subjName}',${c},${l},'${st}',this)">${icon}${val}</button>
+        </div>`;
+      });
+      html+=`</div></div>`;
+    }
+    html+=`</div></div></div>`;
+  }
+  document.getElementById("tracker-content").innerHTML=html;
+}
+
+function toggleChapter(c){
+  const body=document.getElementById("chap-body-"+c);
+  const chev=document.getElementById("chev-"+c);
+  const hidden=body.style.display==="none";
+  body.style.display=hidden?"block":"none";
+  chev.style.transform=hidden?"":"rotate(-90deg)";
+}
+
+function cycleStage(subj,c,l,stage,btn){
+  const cur=data[subj][c][l][stage];
+  const next=STATUSES[(STATUSES.indexOf(cur)+1)%STATUSES.length];
+  data[subj][c][l][stage]=next;
+  btn.className="stage-toggle "+(next==="Completed"?"completed":next==="In Progress"?"in-progress":"not-started");
+  btn.textContent=(next==="Completed"?"✓ ":next==="In Progress"?"⟳ "")+next;
+
+  // update chapter header
+  const s=SUBJECTS.find(x=>x.name===subj);
+  const cs=getChapterStats(subj,c);
+  const chHead=document.querySelector(`#chap-body-${c}`).previousElementSibling;
+  chHead.querySelector(".mini-bar-fill").style.width=cs.pct+"%";
+  const pill=chHead.querySelector(".pill");
+  pill.className="pill "+(cs.pct===100?"pill-green":cs.pct>0?"pill-orange":"pill-gray");
+  pill.textContent=cs.pct+"%";
+  renderDashboard();
+}
+
+// REPORTS
+function renderReports(){
+  const subjects=isAdmin?SUBJECTS:SUBJECTS.filter(s=>s.name===currentUser);
+  const t=isAdmin?getTotalStats():getStats(currentUser);
+  let html=`
+    <div class="kpi-grid" style="margin-bottom:22px">
+      <div class="kpi"><div class="kpi-icon" style="background:#F0FDF4;font-size:20px">✅</div><div class="kpi-label">Completion Rate</div><div class="kpi-value" style="color:var(--green)">${t.pct}%</div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:#EFF6FF;font-size:20px">📊</div><div class="kpi-label">Stages Done</div><div class="kpi-value">${t.done}</div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:#FFFBEB;font-size:20px">🔄</div><div class="kpi-label">In Progress</div><div class="kpi-value" style="color:var(--orange)">${t.prog}</div></div>
+      <div class="kpi"><div class="kpi-icon" style="background:#F5F3FF;font-size:20px">⏳</div><div class="kpi-label">Remaining</div><div class="kpi-value">${t.total-t.done}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-header"><span class="card-title">Stage completion by subject</span></div>
+      <div class="card-body">
+        ${subjects.map(s=>{const st=getStats(s.name);return`
+          <div class="report-bar-row" style="margin-bottom:14px">
+            <div class="report-label" style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">${s.icon}</span>${s.name}</div>
+            <div class="report-track" style="height:12px;border-radius:8px"><div class="report-fill" style="width:${st.pct}%;background:${s.color};border-radius:8px"></div></div>
+            <div class="report-pct" style="color:${s.color}">${st.pct}%</div>
+            <div class="report-count">${st.done}/${st.total}</div>
+          </div>`;}).join("")}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Chapter-by-chapter breakdown</span></div>
+      <div class="card-body" style="padding:0">
+        <table class="data-table">
+          <thead><tr><th>Subject</th><th>Chapter</th><th>Stages Done</th><th>Progress</th><th>Status</th></tr></thead>
+          <tbody>${subjects.flatMap(s=>
+            Array.from({length:CHAPTERS},(_,i)=>{
+              const cs=getChapterStats(s.name,i+1);
+              const pillClass=cs.pct===100?"pill-green":cs.pct>0?"pill-orange":"pill-gray";
+              const pillText=cs.pct===100?"Complete":cs.pct>0?"In Progress":"Not Started";
+              return`<tr>
+                <td>${s.icon} ${s.name}</td>
+                <td>Chapter ${i+1}</td>
+                <td>${cs.done} / ${cs.total}</td>
+                <td><div style="display:flex;align-items:center;gap:8px">
+                  <div class="mini-bar" style="width:100px"><div class="mini-bar-fill" style="width:${cs.pct}%;background:${s.color}"></div></div>
+                  <span style="font-size:12px;font-weight:600;color:${s.color}">${cs.pct}%</span>
+                </div></td>
+                <td><span class="pill ${pillClass}">${pillText}</span></td>
+              </tr>`;
+            })
+          ).join("")}</tbody>
+        </table>
+      </div>
+    </div>`;
+  document.getElementById("reports-content").innerHTML=html;
+}
+
+// TEACHERS (admin)
+function renderTeachers(){
+  const el=document.getElementById("teachers-content");
+  el.innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      ${SUBJECTS.map(s=>{
+        const st=getStats(s.name);
+        return`<div class="card">
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+              <div class="avatar" style="background:${s.avatarBg};color:${s.avatarFg};width:44px;height:44px;font-size:14px;border-radius:50%">${s.initials}</div>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:var(--text)">${s.teacher}</div>
+                <div style="font-size:12px;color:var(--text2)">${s.icon} ${s.name}</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
+              <span>Progress</span>
+              <span style="font-weight:700;color:${s.color}">${st.pct}%</span>
+            </div>
+            <div class="progress-bar" style="height:8px;margin-top:0">
+              <div class="progress-fill" style="width:${st.pct}%;background:${s.color}"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+              <span class="pill pill-green">✓ ${st.done} done</span>
+              <span class="pill pill-orange">⟳ ${st.prog} progress</span>
+              <span class="pill pill-gray">⏳ ${st.total-st.done-st.prog} left</span>
+            </div>
+            <button class="btn btn-sm" style="margin-top:12px;width:100%" onclick="openSubject('${s.name}')">
+              <i class="ti ti-external-link"></i> View Tracker
+            </button>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.innerHTML=`<i class="ti ti-circle-check"></i> ${msg}`;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+// Init
+initData();
+buildLogin();
+</script>
+</body>
+</html>
